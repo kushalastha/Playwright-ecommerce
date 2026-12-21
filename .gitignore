@@ -1,3 +1,7 @@
+# Environment / secrets (commit .env.example only)
+.env
+.env.*
+!.env.example
 
 # Playwright
 node_modules/

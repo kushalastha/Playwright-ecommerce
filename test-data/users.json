@@ -1,0 +1,14 @@
+{
+  "paymentCard": {
+    "nameOnCard": "QA Automation",
+    "cardNumber": "4111111111111111",
+    "cvc": "123",
+    "expiryMonth": "12",
+    "expiryYear": "2030"
+  },
+  "contactMessage": {
+    "subject": "Automation test enquiry",
+    "message": "This message was sent by an automated Playwright test."
+  },
+  "orderComment": "Please deliver between 9am and 5pm. (automated test order)"
+}
