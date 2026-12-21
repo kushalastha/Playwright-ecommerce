@@ -14,19 +14,24 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
  */
 export default defineConfig({
   testDir: './tests',
+  /* The public demo site can be slow; allow a bit more than the 30s default per test. */
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  /* automationexercise.com is a shared public demo that replies "under heavy load (queue full)"
+     when hit too hard, so retry once locally too, and keep parallelism modest. */
+  retries: process.env.CI ? 2 : 1,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 1 : 3,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    baseURL: 'https://automationexercise.com',
+    baseURL: process.env.BASE_URL || 'https://automationexercise.com',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

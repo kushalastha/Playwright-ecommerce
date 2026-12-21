@@ -1,0 +1,19 @@
+{
+  "productDetail": {
+    "id": 1,
+    "name": "Blue Top",
+    "category": "Category: Women > Tops",
+    "price": "Rs. 500",
+    "availability": "Availability: In Stock",
+    "condition": "Condition: New",
+    "brand": "Brand: Polo"
+  },
+  "searchTerm": "jean",
+  "apiSearchTerms": ["top", "tshirt", "jean"],
+  "categories": [
+    { "main": "Women", "sub": "Tops", "heading": "Women - Tops Products" },
+    { "main": "Men", "sub": "Jeans", "heading": "Men - Jeans Products" }
+  ],
+  "brands": ["Polo", "H&M"],
+  "detailQuantity": 4
+}

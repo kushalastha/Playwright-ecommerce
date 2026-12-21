@@ -1,49 +1,57 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../fixtures/pageFixtures';
 
+test.describe('Register User', () => {
+    test('TC1: registers a new user and deletes the account', async ({
+        newUser: user,
+        homePage,
+        header,
+        signupLoginPage,
+        signupPage,
+        accountStatusPage,
+    }) => {
+        await test.step('Open home page', async () => {
+            await homePage.open();
+            await homePage.expectLoaded();
+        });
 
+        await test.step('Start signup with name and email', async () => {
+            await header.clickSignupLogin();
+            await signupLoginPage.expectSignupLoginHeadingVisible();
+            await signupLoginPage.fillSignupForm(user.name, user.email);
+        });
 
-test('Register user', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveTitle('Automation Exercise');
+        await test.step('Fill account information and create account', async () => {
+            await signupPage.expectAccountInfoHeadingVisible();
+            await signupPage.fillAccountDetails(user);
+            await signupPage.createAccount();
+            await accountStatusPage.expectAccountCreated();
+            await accountStatusPage.clickContinue();
+        });
 
-  await page.locator('a[href="/login"]').click();
-  await expect(page.getByRole('heading', { name: 'New User Signup!' })).toBeVisible();
+        await test.step('Verify user is logged in', async () => {
+            await expect(header.loggedInAs(user.name)).toBeVisible();
+        });
 
-  const name = `Avi Karki`;
-  const email = `avi${Date.now()}@yopmail.com`;
+        await test.step('Delete account', async () => {
+            await header.clickDeleteAccount();
+            await accountStatusPage.expectAccountDeleted();
+            await accountStatusPage.clickContinue();
+        });
+    });
 
-  await page.locator('input[data-qa="signup-name"]').fill(name);
-  await page.locator('input[data-qa="signup-email"]').fill(email);
-  await page.getByRole('button', { name: 'Signup' }).click();
+    test('TC5: shows an error when registering with an existing email', async ({
+        registeredUser,
+        homePage,
+        header,
+        signupLoginPage,
+    }) => {
+        await homePage.open();
+        await homePage.expectLoaded();
 
-  await expect(page.getByText('Enter Account Information')).toBeVisible();
+        await header.clickSignupLogin();
+        await signupLoginPage.expectSignupLoginHeadingVisible();
+        await signupLoginPage.fillSignupForm('Another Name', registeredUser.email);
 
-  await page.getByRole('radio', { name: 'Mr.' }).check();
-  await page.locator('input[data-qa="password"]').fill('Avi@123');
-  await page.locator('#days').selectOption({ label: '10' });
-  await page.locator('#months').selectOption({ label: 'May' });
-  await page.locator('#years').selectOption({ label: '1990' });
-  await page.getByRole('checkbox', { name: 'Sign up for our newsletter!' }).check();
-  await page.getByRole('checkbox', { name: 'Receive special offers from our partners!' }).check();
-  await page.locator('input[data-qa="first_name"]').fill('Avi');
-  await page.locator('input[data-qa="last_name"]').fill('Karki');
-  await page.locator('input[data-qa="company"]').fill('Aviraaa Company');
-  await page.locator('input[data-qa="address"]').fill('123 Main St');
-  await page.locator('input[data-qa="address2"]').fill('Apt 4B'); 
-  await page.getByLabel('Country *').selectOption({ label: 'United States' });
-  await page.locator('input[data-qa="state"]').fill('California');
-  await page.locator('input[data-qa="city"]').fill('Los Angeles');
-  await page.locator('input[data-qa="zipcode"]').fill('90001');
-  await page.locator('input[data-qa="mobile_number"]').fill('+1 1234567890');
-  
-
-  await page.getByRole('button', { name: 'Create Account' }).click();
-  await expect(page.getByText('Account Created!')).toBeVisible();
-
-  await page.getByRole('link', { name: 'Continue' }).click();
-  await expect(page.getByText(`Logged in as ${name}`)).toBeVisible();
-
-  await page.getByRole('link', { name: ' Delete Account' }).click();
-  await expect(page.getByText('Account Deleted!')).toBeVisible();
-  await page.getByRole('link', { name: 'Continue' }).click();
+        await signupLoginPage.expectEmailAlreadyExistsError();
+    });
 });
